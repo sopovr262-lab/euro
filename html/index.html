@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Калкулатор ресто (BGN → EUR)</title>
+
+  <!-- ✅ PWA настройки за iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Калкулатор ресто">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <!-- ✅ Манифест -->
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #fafafa;
+      color: #222;
+    }
+    h1 { text-align:center; color:#0066cc; }
+    label { display:block; margin-top:14px; font-weight:600; }
+    input[type="number"] {
+      width:100%;
+      padding:10px;
+      font-size:16px;
+      margin-top:4px;
+      box-sizing:border-box;
+      border:1px solid #ccc;
+      border-radius:8px;
+    }
+    button {
+      margin-top:18px;
+      padding:12px 18px;
+      font-size:17px;
+      cursor:pointer;
+      background:#0066cc;
+      color:white;
+      border:none;
+      border-radius:8px;
+      width:100%;
+    }
+    button:hover {
+      background:#0054aa;
+    }
+    .result {
+      margin-top:20px;
+      font-weight:600;
+      color:#008800;
+      text-align:center;
+    }
+    .error {
+      color:crimson;
+      margin-top:10px;
+      text-align:center;
+    }
+    footer {
+      margin-top:40px;
+      text-align:center;
+      font-size:14px;
+      color:#777;
+    }
+  </style>
+</head>
+<body>
+  <h1>Калкулатор ресто</h1>
+  <p>Въведи сума в BGN и дадена сума — приложението ще изчисли рестото в EUR.</p>
+
+  <label for="total">Обща сума (Колко струва) (BGN)</label>
+  <input id="total" type="number" step="0.01" min="0" placeholder="напр. 23.50">
+
+  <label for="given">Дадена сума (Колко си дал/а) (BGN)</label>
+  <input id="given" type="number" step="0.01" min="0" placeholder="напр. 50.00">
+
+  <button id="calc">Изчисли ресто в EUR</button>
+
+  <div class="error" id="error" aria-live="polite"></div>
+  <div class="result" id="result" aria-live="polite"></div>
+
+  <footer>© 2025 Калкулатор ресто</footer>
+
+  <script>
+    (function(){
+      const rate = 1.95583; // фиксиран курс BGN → EUR
+      const elTotal = document.getElementById('total');
+      const elGiven = document.getElementById('given');
+      const elCalc = document.getElementById('calc');
+      const elResult = document.getElementById('result');
+      const elError = document.getElementById('error');
+
+      function formatEuro(x) {
+        return x.toFixed(2) + ' €';
+      }
+
+      elCalc.addEventListener('click', () => {
+        elError.textContent = '';
+        elResult.textContent = '';
+
+        const total = parseFloat(elTotal.value);
+        const given = parseFloat(elGiven.value);
+
+        if (Number.isNaN(total) || Number.isNaN(given)) {
+          elError.textContent = 'Моля въведи валидни числа и за двете полета.';
+          return;
+        }
+        if (total < 0 || given < 0) {
+          elError.textContent = 'Числата не могат да са отрицателни.';
+          return;
+        }
+        if (given < total) {
+          elError.textContent = 'Дадената сума е по-малка от общата сума.';
+          return;
+        }
+
+        const change = (given - total) / rate;
+        elResult.textContent = 'Ресто в евро: ' + formatEuro(change);
+      });
+
+      // Позволява натискане на Enter
+      [elTotal, elGiven].forEach(inp => inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') elCalc.click();
+      }));
+
+      // ✅ Регистрация на service worker за PWA
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js').catch(err => {
+          console.error('Service worker error:', err);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
